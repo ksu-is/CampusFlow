@@ -1,7 +1,6 @@
 import os
 
-from flask import Flask
-
+from flask import Flask, request, redirect, render_template_string
 
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -20,16 +19,32 @@ def create_app(test_config=None):
     @app.route("/hello")
     def hello():
         return "Hello, World!"
+    assignments = []
 
-    @app.route("/")
+    @app.route("/", methods=["GET", "POST"])
     def home():
-        return """
+        if request.method == "POST":
+            title = request.form.get("title", "").strip()
+            class_name = request.form.get("class_name", "").strip()
+            due_date = request.form.get("due_date", "")
+            priority = request.form.get("priority", "Low")
+
+            if title and class_name and due_date:
+                assignments.append({
+                    "title": title,
+                    "class_name": class_name,
+                    "due_date": due_date,
+                    "priority": priority,
+                })
+
+            return redirect("/")
+
+        return render_template_string("""
         <title>CampusFlow</title>
         <h1>CampusFlow</h1>
         <p>Your student assignment and activity planner.</p>
                 <h2>Add Assignment</h2>
-        <form method="get">
-            <p>
+        <form method="post">            <p>
                 <label>Assignment:
                     <input name="title" required>
                 </label>
@@ -56,7 +71,15 @@ def create_app(test_config=None):
             <button type="submit">Add Assignment</button>
         </form>
         <h2>Upcoming Assignments</h2>
-        <p>No assignments added yet.</p>
-        """
-
+        {% for assignment in assignments %}
+            <p>
+                {{ assignment.title }} —
+                {{ assignment.class_name }} —
+                {{ assignment.due_date }} —
+                {{ assignment.priority }}
+            </p>
+        {% else %}
+            <p>No assignments added yet.</p>
+        {% endfor %}        """, assignments=assignments)
+    
     return app
