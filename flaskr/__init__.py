@@ -30,6 +30,21 @@ def create_app(test_config=None):
                 priority TEXT NOT NULL
             )
         """)
+    with sqlite3.connect(app.config["DATABASE"]) as db:
+        columns = db.execute("PRAGMA table_info(assignments)").fetchall()
+        if "completed" not in [column[1] for column in columns]:
+            db.execute(
+                "ALTER TABLE assignments ADD COLUMN completed INTEGER NOT NULL DEFAULT 0"
+            )
+
+    @app.route("/complete/<int:assignment_id>", methods=["POST"])
+    def complete(assignment_id):
+        with sqlite3.connect(app.config["DATABASE"]) as db:
+            db.execute(
+                "UPDATE assignments SET completed = 1 WHERE id = ?",
+                (assignment_id,),
+            )
+        return redirect("/")
     @app.route("/", methods=["GET", "POST"])
     def home():
         if request.method == "POST":
@@ -52,8 +67,7 @@ def create_app(test_config=None):
         with sqlite3.connect(app.config["DATABASE"]) as db:
             db.row_factory = sqlite3.Row
             assignments = db.execute(
-                "SELECT * FROM assignments ORDER BY due_date, id"
-            ).fetchall()
+                "SELECT * FROM assignments WHERE completed = 0 ORDER BY due_date, id"            ).fetchall()
 
         return render_template_string("""
         <title>CampusFlow</title>
@@ -92,8 +106,11 @@ def create_app(test_config=None):
                 {{ assignment.title }} —
                 {{ assignment.class_name }} —
                 {{ assignment.due_date }} —
-                {{ assignment.priority }}
+                               {{ assignment.priority }}
             </p>
+            <form method="post" action="/complete/{{ assignment.id }}">
+                <button type="submit">Mark Complete</button>
+            </form>
         {% else %}
             <p>No assignments added yet.</p>
         {% endfor %}        """, assignments=assignments)
