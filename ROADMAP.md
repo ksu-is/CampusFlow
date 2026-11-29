@@ -7,7 +7,7 @@ All tasks are assigned to Sage Moore.
 - [x] Review the Flask tutorial.
 - [ ] Review a related GitHub project.
 - [x] Set up Flask.
-- [ ] Create a requirements.txt file.
+- [x] Create a requirements.txt file.
 - [x] Create a home page with the CampusFlow title.
 - [x] Create an assignment form with title, class, due date, and priority.
 - [x] Display added assignments on the home page.
@@ -16,11 +16,11 @@ All tasks are assigned to Sage Moore.
 ## Week 2: Saving and Managing Tasks
 - [x] Save assignments in a SQLite database.
 - [x] Load saved assignments when the app opens.
-- [ ] Add a button to mark assignments complete.
-- [ ] Show upcoming assignments in due-date order.
+- [x] Add a button to mark assignments complete.
+- [x] Show upcoming assignments in due-date order.
 - [x] Test adding assignments.
 - [ ] Finish testing saving after restarting and completing assignments.
-- [ ] Update the README with instructions for running the app.
+- [x] Update the README with instructions for running the app.
 - [ ] Commit and push remaining features to GitHub.
 
 ## Later Features
