@@ -1,4 +1,5 @@
 import os
+import sqlite3
 
 from flask import Flask, request, redirect, render_template_string
 
@@ -19,8 +20,16 @@ def create_app(test_config=None):
     @app.route("/hello")
     def hello():
         return "Hello, World!"
-    assignments = []
-
+    with sqlite3.connect(app.config["DATABASE"]) as db:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS assignments (
+                id INTEGER PRIMARY KEY,
+                title TEXT NOT NULL,
+                class_name TEXT NOT NULL,
+                due_date TEXT NOT NULL,
+                priority TEXT NOT NULL
+            )
+        """)
     @app.route("/", methods=["GET", "POST"])
     def home():
         if request.method == "POST":
@@ -30,14 +39,21 @@ def create_app(test_config=None):
             priority = request.form.get("priority", "Low")
 
             if title and class_name and due_date:
-                assignments.append({
-                    "title": title,
-                    "class_name": class_name,
-                    "due_date": due_date,
-                    "priority": priority,
-                })
+                with sqlite3.connect(app.config["DATABASE"]) as db:
+                    db.execute(
+                        """INSERT INTO assignments
+                           (title, class_name, due_date, priority)
+                           VALUES (?, ?, ?, ?)""",
+                        (title, class_name, due_date, priority),
+                    )
 
             return redirect("/")
+
+        with sqlite3.connect(app.config["DATABASE"]) as db:
+            db.row_factory = sqlite3.Row
+            assignments = db.execute(
+                "SELECT * FROM assignments ORDER BY id"
+            ).fetchall()
 
         return render_template_string("""
         <title>CampusFlow</title>
