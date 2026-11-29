@@ -52,7 +52,7 @@ def create_app(test_config=None):
         with sqlite3.connect(app.config["DATABASE"]) as db:
             db.row_factory = sqlite3.Row
             assignments = db.execute(
-                "SELECT * FROM assignments ORDER BY id"
+                "SELECT * FROM assignments ORDER BY due_date, id"
             ).fetchall()
 
         return render_template_string("""
