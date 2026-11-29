@@ -27,6 +27,34 @@ def create_app(test_config=None):
         <title>CampusFlow</title>
         <h1>CampusFlow</h1>
         <p>Your student assignment and activity planner.</p>
+                <h2>Add Assignment</h2>
+        <form method="get">
+            <p>
+                <label>Assignment:
+                    <input name="title" required>
+                </label>
+            </p>
+            <p>
+                <label>Class:
+                    <input name="class_name" required>
+                </label>
+            </p>
+            <p>
+                <label>Due date:
+                    <input type="date" name="due_date" required>
+                </label>
+            </p>
+            <p>
+                <label>Priority:
+                    <select name="priority">
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                    </select>
+                </label>
+            </p>
+            <button type="submit">Add Assignment</button>
+        </form>
         <h2>Upcoming Assignments</h2>
         <p>No assignments added yet.</p>
         """
